@@ -127,6 +127,16 @@ class DiscoveryTest(unittest.TestCase):
         client.fetch=fetch
         with self.assertRaisesRegex(DiscoveryError,'única'): client.discover(PROJECT.github)
 
+    def test_non_object_descriptor_fails_cleanly(self):
+        client=FakeClient();original=client.fetch
+        def fetch(url,project,api=False):
+            if '/contents/' in url:
+                return json.dumps({'encoding':'base64','content':base64.b64encode(b'[]').decode()}).encode()
+            return original(url,project,api)
+        client.fetch=fetch
+        with self.assertRaisesRegex(DiscoveryError,'metadados inválidos'):
+            client.discover(PROJECT.github)
+
     def test_https_redirect_blocked(self):
         from agp.core import _Redirects
         from urllib.request import Request

@@ -232,6 +232,7 @@ class Client:
                     try: value = pages_url(project, urljoin(project.pages, href))
                     except DiscoveryError: continue
                     if value not in urls: urls.append(value)
+                    if len(urls) > 1: break
                 if len(urls) != 1:
                     raise DiscoveryError('Não foi encontrada uma única referência Flatpak. O projeto precisa publicar .agp/distribution.json ou um link .flatpakref no GitHub Pages.')
                 reference_url = urls[0]
@@ -244,7 +245,7 @@ class Client:
             raise DiscoveryError(f'A origem respondeu com erro HTTP {error.code}.') from None
         except (URLError, TimeoutError, OSError):
             raise DiscoveryError('Não foi possível acessar a origem. Verifique a conexão e tente novamente.') from None
-        except (KeyError, ValueError, TypeError, UnicodeError) as error:
+        except (KeyError, ValueError, TypeError, AttributeError, UnicodeError) as error:
             if isinstance(error, DiscoveryError): raise
             raise DiscoveryError('A distribuição publicou metadados inválidos.') from None
 
