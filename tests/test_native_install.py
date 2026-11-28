@@ -1,4 +1,5 @@
 import json
+import configparser
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,7 +24,10 @@ class NativeInstallTest(unittest.TestCase):
         self.assertEqual(self.install().returncode,0)
         command=self.prefix/'bin/agp'
         report=json.loads(subprocess.check_output([str(command),'check','--json'],text=True))
-        self.assertEqual(report['mode'],'native');self.assertEqual(report['status'],'installed')
+        info=configparser.ConfigParser();info.read('/.flatpak-info')
+        from agp import APP_ID
+        expected_mode='flatpak' if info.get('Application','name',fallback='')==APP_ID else 'native'
+        self.assertEqual(report['mode'],expected_mode);self.assertEqual(report['status'],'installed')
         self.assertEqual(report['passed'],report['total'])
         self.assertEqual(self.install().returncode,0)
     def test_existing_foreign_command_is_not_overwritten(self):
