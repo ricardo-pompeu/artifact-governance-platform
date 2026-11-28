@@ -2,7 +2,48 @@
 
 Ferramenta de terminal, sem GTK ou Libadwaita. O adaptador atual analisa origens Flatpak públicas e permite sua instalação pelo host quando executado nativamente. Não provisiona AWS, instala agentes ou configura ECR/EKS/SSM.
 
-## CLI nativa: servidores e instâncias
+## Instalação principal: Flatpak pela loja
+
+[Instalar o AGP](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
+
+Abra a referência na GNOME Software ou no KDE Discover com suporte a Flatpak. Confira o publicador e confirme. A origem sugerida `agp` aponta para `https://ricardo-pompeu.github.io/artifact-governance-platform/repo/` e permite receber versões futuras pela aba de atualizações da mesma loja. A detecção depende da atualização periódica do catálogo; não é necessário baixar o pacote novamente.
+
+A publicação 0.2.0 precisa primeiro ser aprovada no GitHub pelo mantenedor. Isso é separado da confirmação de instalação em cada computador.
+
+O formato do pacote não define a interface do programa: o AGP continua sendo uma CLI, sem janela GTK/Libadwaita. Depois de instalar pela loja, execute:
+
+```sh
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform check
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform --help
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform inspect https://github.com/ricardo-pompeu/bipe --json
+```
+
+Para instalar pelo terminal em vez da loja, de forma explicitamente por usuário:
+
+```sh
+flatpak install --user https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref
+```
+
+A origem e o ID existentes são preservados. Evite instalar a mesma aplicação nos dois escopos: o Flatpak distingue instalações de usuário e de sistema. A loja usa as configurações do computador e pode solicitar autorização administrativa conforme o escopo.
+
+O pacote fica sem permissões de display, GPU, IPC ou execução genérica no host. Mantém rede e usa GNOME 50 como runtime Python, sem iniciar interface gráfica. Esse runtime é gerenciado pelo Flatpak; o usuário não precisa instalar Python separadamente para esse formato.
+
+## Instalar outro projeto a partir da CLI em sandbox
+
+O AGP analisa a origem e exporta a referência. A instalação do outro aplicativo é feita explicitamente pelo Flatpak do host:
+
+```sh
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform reference \
+  https://github.com/ricardo-pompeu/bipe --output - > bipe.flatpakref
+# Confira o retorno e os dados da referência antes de instalar.
+flatpak install --user --from bipe.flatpakref
+```
+
+O sandbox não instala pacotes no host por conta própria e não recebe `flatpak-spawn --host`. A instalação do AGP pela loja não equivale a conceder-lhe controle geral sobre o computador.
+
+O diagnóstico `check` informa contexto, módulo e entrada CLI. O resultado 3/3 refere-se à instalação local do AGP, não à segurança de projetos externos ou de recursos AWS.
+
+## Alternativa avançada: instalação nativa
 
 Requisitos: Python 3.10+, rede HTTPS. Apenas o comando `install` exige Flatpak no host; `inspect`, `reference` e o diagnóstico funcionam sem ele.
 
@@ -58,29 +99,6 @@ agp install https://github.com/autor/projeto \
 ```
 
 O cliente verifica a chave, preserva os mesmos bytes da referência consultada e chama o Flatpak por argumentos, sem shell. O Flatpak verifica as assinaturas e pode criar a origem ou baixar dependências. Uma falha no processo não implica rollback de todas essas operações.
-
-## CLI em Flatpak
-
-O ID e a origem existentes são preservados para atualização: `io.github.ricardo_pompeu.ArtifactGovernancePlatform`, canal `stable`, origem sugerida `agp`.
-
-```sh
-flatpak install --user https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref
-flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform check
-flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform inspect https://github.com/ricardo-pompeu/bipe
-```
-
-O Flatpak fica sem permissões de display, GPU, IPC ou execução genérica no host. Ele mantém acesso à rede e usa GNOME 50 como provedor de runtime Python, sem iniciar uma interface gráfica. Para uma instância que só precisa da ferramenta de terminal, prefira a CLI nativa sem esse runtime adicional.
-
-O sandbox não instala no host. Exporte pela saída padrão e execute a instalação explicitamente no terminal do host:
-
-```sh
-flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform reference \
-  https://github.com/ricardo-pompeu/bipe --output - > bipe.flatpakref
-# Confira o retorno do comando e a referência antes de continuar.
-flatpak install --user --from bipe.flatpakref
-```
-
-Essa confirmação é deliberada. O pacote não recebe `flatpak-spawn --host` ou acesso geral a arquivos do sistema. O app não depende mais de loja gráfica ou sessão desktop.
 
 ## Publicadores e escopo
 
