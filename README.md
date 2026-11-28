@@ -4,20 +4,24 @@ Infraestrutura aberta para governar a construção, aprovação e distribuição
 
 **Estado:** CLI 0.2.0 implementada, sem interface gráfica; arquitetura AWS em definição. Há distribuição nativa em Python e em Flatpak. O adaptador atual analisa origens Flatpak já publicadas. Não há implantação de recursos AWS ativa.
 
-## Ferramenta de terminal
+## Instalação e atualizações pela loja
 
-[CLI nativa para download](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP-cli.tar.gz) · [Instalação, assinatura e comandos](docs/DEMONSTRADOR.md) · [CLI em Flatpak](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
+[Instalar o AGP](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
 
-Os arquivos 0.2.0 ficam disponíveis após aprovação do deployment `agp-production`. Confira assinatura e hashes antes de instalar a versão nativa.
+O AGP é um **programa de terminal distribuído em Flatpak**. Abra o arquivo na GNOME Software ou no Discover e confirme a instalação. A origem `agp` fornece as próximas versões pela mesma loja; não é necessário reinstalar arquivos manualmente a cada atualização.
+
+A versão 0.2.0 fica disponível após a aprovação da publicação `agp-production` no GitHub. A aprovação da publicação é do mantenedor; a instalação é confirmada pelo usuário no computador dele.
+
+Depois de instalar pela loja, use no terminal:
 
 ```sh
-agp check
-agp inspect https://github.com/ricardo-pompeu/bipe --json
-agp reference https://github.com/ricardo-pompeu/bipe --output bipe.flatpakref
-agp install https://github.com/ricardo-pompeu/bipe --dry-run
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform check
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform inspect https://github.com/ricardo-pompeu/bipe --json
 ```
 
-A instalação nativa interativa exige conferir a chave. Em automação, `--yes` exige `--fingerprint`. No sandbox, exporte a referência e faça a instalação explicitamente no host. A CLI não transforma código arbitrário em pacote e não recebe credenciais AWS ou GitHub.
+Não há janela GTK/Libadwaita. A loja gerencia o pacote; os comandos operam no terminal. O ID e a chave da origem são preservados para atualizar a mesma aplicação.
+
+Veja [instalação, comandos e exportação de referências](docs/DEMONSTRADOR.md). A instalação nativa em Python é uma alternativa avançada; não é necessária para usar ou atualizar o Flatpak pela loja.
 
 ## Problema
 
