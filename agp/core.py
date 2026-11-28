@@ -206,6 +206,10 @@ class Client:
             meta = self.json(base, project)
             if meta.get('full_name', '').lower() != project.full_name.lower() or meta.get('private'):
                 raise DiscoveryError('Use o endereço canônico de um repositório público.')
+            canonical = meta['full_name'].split('/')
+            if len(canonical) != 2: raise DiscoveryError('Identidade do projeto inválida.')
+            project = parse_project('https://github.com/' + meta['full_name'])
+            base = 'https://api.github.com/repos/' + project.full_name
             branch = meta.get('default_branch', '')
             if not re.fullmatch(r'[A-Za-z0-9._/-]{1,200}', branch): raise DiscoveryError('Branch padrão inválida.')
             commit = self.json(base + '/commits/' + branch, project).get('sha', '')

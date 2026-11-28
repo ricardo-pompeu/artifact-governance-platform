@@ -105,6 +105,16 @@ class DiscoveryTest(unittest.TestCase):
         with patch('subprocess.run',side_effect=AssertionError('must not execute')):
             self.assertEqual(FakeClient().discover(PROJECT.github).reference,reference())
 
+    def test_uses_canonical_project_case(self):
+        client=FakeClient()
+        original=client.fetch
+        def fetch(url,project,api=False):
+            if url=='https://api.github.com/repos/Example/Demo':
+                return b'{"full_name":"example/demo","default_branch":"main"}'
+            return original(url,project,api)
+        client.fetch=fetch
+        self.assertEqual(client.discover('https://github.com/Example/Demo').reference_url,REF_URL)
+
     def test_rate_limit(self):
         with patch.object(Client,'fetch',side_effect=HTTPError('url',403,'limit',None,None)):
             with self.assertRaisesRegex(DiscoveryError,'limitou'): Client().discover(PROJECT.github)
