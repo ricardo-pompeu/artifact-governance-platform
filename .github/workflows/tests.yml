@@ -16,12 +16,4 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - name: Conferir manifesto e permissões
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          m=json.loads(Path('io.github.ricardo_pompeu.ArtifactGovernancePlatform.json').read_text())
-          assert m['app-id']=='io.github.ricardo_pompeu.ArtifactGovernancePlatform'
-          assert set(m['finish-args'])=={'--share=network','--share=ipc','--socket=wayland','--socket=fallback-x11','--device=dri'}
-          assert not any('pull_request_target' in p.read_text() or 'secrets.' in p.read_text() for p in Path('.github/workflows').glob('*.yml'))
-          PY
+        run: python3 scripts/check-policy.py
