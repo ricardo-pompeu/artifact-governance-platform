@@ -119,12 +119,16 @@ class Window(Adw.ApplicationWindow):
 
     def open_install(self, *_):
         if not self.origin or not self.consent.get_active(): return
-        folder = Path(GLib.get_user_cache_dir()) / 'references'
-        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-        path = folder / (self.origin.application_id + '-' + self.origin.reference_sha256[:16] + '.flatpakref')
-        # Somente os bytes previamente mostrados são enviados à loja.
-        with path.open('wb') as file: file.write(self.origin.reference)
-        os.chmod(path, 0o600)
+        try:
+            folder = Path(GLib.get_user_cache_dir()) / 'references'
+            folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+            # Nome derivado apenas do hash: IDs válidos podem exceder o limite de nome de arquivo.
+            path = folder / (self.origin.reference_sha256 + '.flatpakref')
+            with path.open('wb') as file: file.write(self.origin.reference)
+            os.chmod(path, 0o600)
+        except OSError:
+            self.status.set_text('Não foi possível preparar a referência. Verifique o espaço e as permissões do cache.')
+            return
         launcher = Gtk.FileLauncher(file=Gio.File.new_for_path(str(path)))
         def done(obj, result):
             try:
