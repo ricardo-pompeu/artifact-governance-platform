@@ -1,0 +1,42 @@
+name: Construir candidato AGP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Conferir política
+        run: python3 scripts/check-policy.py
+      - name: Preparar SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak librsvg2-common
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub org.gnome.Sdk//50 org.gnome.Platform//50
+      - name: Construir sem chave de assinatura
+        run: |
+          sh scripts/build-flatpak.sh /tmp/agp-build /tmp/agp-repo
+          mkdir candidate
+          cp dist/AGP.flatpak candidate/
+          python3 - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from agp import VERSION
+          info={'source_commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'version':VERSION,'bundle_sha256':hashlib.sha256(Path('candidate/AGP.flatpak').read_bytes()).hexdigest()}
+          Path('candidate/candidate.json').write_text(json.dumps(info,indent=2)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('```json\n'+json.dumps(info,indent=2)+'\n```\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: agp-candidate
+          path: candidate/
+          retention-days: 30
+          if-no-files-found: error

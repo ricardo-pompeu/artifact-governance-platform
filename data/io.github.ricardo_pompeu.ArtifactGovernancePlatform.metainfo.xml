@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+ <id>io.github.ricardo_pompeu.ArtifactGovernancePlatform</id>
+ <name>Artifact Governance Platform</name>
+ <summary>Analise origens Flatpak de projetos do GitHub</summary>
+ <metadata_license>CC0-1.0</metadata_license>
+ <project_license>MIT</project_license>
+ <developer id="io.github.ricardo_pompeu"><name>Ricardo Pompeu</name></developer>
+ <description>
+  <p>Conecte um projeto público do GitHub, identifique sua origem Flatpak publicada no GitHub Pages e confira o aplicativo, o canal e a impressão digital da chave antes de abrir a instalação na loja do sistema.</p>
+  <p>O demonstrador não executa código dos projetos informados, não constrói pacotes e não implanta recursos AWS. A instalação e a verificação de assinaturas são realizadas pelo Flatpak do sistema.</p>
+ </description>
+ <launchable type="desktop-id">io.github.ricardo_pompeu.ArtifactGovernancePlatform.desktop</launchable>
+ <provides><binary>agp</binary></provides>
+ <categories><category>Development</category><category>Utility</category></categories>
+ <url type="homepage">https://github.com/ricardo-pompeu/artifact-governance-platform</url>
+ <url type="bugtracker">https://github.com/ricardo-pompeu/artifact-governance-platform/issues</url>
+ <screenshots><screenshot type="default"><caption>Confira a instalação do demonstrador e analise uma origem publicada.</caption><image type="source" width="800" height="780">https://ricardo-pompeu.github.io/artifact-governance-platform/screenshots/inicio.png?v=0.1.0</image></screenshot></screenshots>
+ <content_rating type="oars-1.1"/>
+ <releases><release version="0.1.0" date="2026-11-28"><description><p>Primeiro demonstrador: diagnóstico local e descoberta de origens Flatpak públicas no GitHub Pages.</p></description></release></releases>
+</component>

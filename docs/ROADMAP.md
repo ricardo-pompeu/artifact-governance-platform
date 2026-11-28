@@ -1,6 +1,6 @@
 # Plano de implementação
 
-Todos os itens abaixo estão planejados. O primeiro commit publica somente documentação e organização do projeto.
+As etapas AWS abaixo continuam planejadas. O demonstrador Flatpak já foi implementado como incremento independente de consumo e publicação; veja [seu escopo](DEMONSTRADOR.md). Isso não conclui as etapas cloud ou o contrato unificado de governança.
 
 | Etapa | Entrega | Critério para concluir |
 |---|---|---|

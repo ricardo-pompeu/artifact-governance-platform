@@ -1,0 +1,7 @@
+{
+ "app-id": "io.github.ricardo_pompeu.ArtifactGovernancePlatform",
+ "runtime": "org.gnome.Platform", "runtime-version": "50", "sdk": "org.gnome.Sdk",
+ "command": "agp",
+ "finish-args": ["--share=network", "--share=ipc", "--socket=wayland", "--socket=fallback-x11", "--device=dri"],
+ "modules": [{"name":"agp","buildsystem":"meson","sources":[{"type":"dir","path":".","skip":[".git","build","dist","__pycache__",".flatpak-builder","candidate"]}]}]
+}

@@ -1,6 +1,6 @@
 # Segurança
 
-Este projeto está em definição de arquitetura e ainda não oferece uma distribuição ou implantação de produção. Não há versão com compromisso formal de suporte de segurança.
+O demonstrador Flatpak 0.1.0 é experimental. Os componentes AWS ainda estão em definição de arquitetura. Não há versão com compromisso formal de suporte de segurança; o cliente não audita o software externo que ajuda a instalar.
 
 Não publique chaves, dados pessoais ou detalhes exploráveis em uma issue pública. Use o recurso de relato privado de vulnerabilidade do GitHub na aba Security quando disponível. Sem esse recurso, solicite um canal privado sem incluir o conteúdo sensível.
 
