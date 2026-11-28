@@ -51,8 +51,8 @@ def verify(site, key=None, fingerprint=None):
     print('PASS: assinatura, inventário integral e referência do aplicativo.')
     return document
 
-def promote(run_id,expected):
-    if not run_id.isdigit() or not re.fullmatch('[0-9a-f]{64}',expected): raise ValueError('Informe RUN_ID e SHA-256 do candidato revisado.')
+def promote(run_id,expected,native_expected):
+    if not run_id.isdigit() or not all(re.fullmatch('[0-9a-f]{64}',value) for value in (expected,native_expected)): raise ValueError('Informe RUN_ID e os dois SHA-256 dos candidatos revisados.')
     if output('git','status','--porcelain',cwd=ROOT): raise ValueError('Use uma cópia Git limpa.')
     head=output('git','rev-parse','HEAD',cwd=ROOT)
     run=json.loads(output('gh','api',f'repos/{REPOSITORY}/actions/runs/{run_id}'))
@@ -67,7 +67,7 @@ def promote(run_id,expected):
         call('gh','run','download',run_id,'--repo',REPOSITORY,'--name','agp-candidate','--dir',str(download))
         candidate=json.loads((download/'candidate.json').read_text());bundle=download/'AGP.flatpak'
         version=ET.parse(ROOT/'data'/f'{APP_ID}.metainfo.xml').find('.//release').get('version')
-        if candidate!={'source_commit':head,'run_id':run_id,'version':version,'bundle_sha256':expected} or sha(bundle)!=expected:
+        if candidate!={'source_commit':head,'run_id':run_id,'version':version,'bundle_sha256':expected,'native_sha256':native_expected} or sha(bundle)!=expected or sha(download/'AGP-cli.tar.gz')!=native_expected:
             raise ValueError('O candidato não corresponde ao conteúdo revisado.')
         import gi
         gi.require_version('OSTree','1.0');gi.require_version('Flatpak','1.0')
@@ -99,12 +99,15 @@ def promote(run_id,expected):
         call('flatpak','build-bundle',f'--repo-url={BASE}/repo/',f'--gpg-keys={binary_key}','--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo',str(repo),str(site/'AGP.flatpak'),APP_ID,'stable')
         after=Flatpak.BundleRef.new(Gio.File.new_for_path(str(site/'AGP.flatpak')))
         if before.get_commit()!=after.get_commit(): raise ValueError('Conteúdo do candidato alterado na promoção.')
-        shutil.copytree(ROOT/'data/screenshots',site/'screenshots',dirs_exist_ok=True)
+        shutil.copy2(download/'AGP-cli.tar.gz',site/'AGP-cli.tar.gz')
+        sums=''.join(sha(site/name)+'  '+name+'\n' for name in ('AGP-cli.tar.gz','AGP.flatpak'))
+        (site/'SHA256SUMS').write_text(sums)
+        call('gpg',*key_args,'--yes','--local-user',fingerprint,'--armor','--detach-sign',str(site/'SHA256SUMS'))
         (site/'.nojekyll').touch()
         (site/'.gitignore').write_text('repo/.lock\nrepo/tmp/\nrepo/state/\n')
-        (site/'index.html').write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Artifact Governance Platform</title><main><h1>Artifact Governance Platform</h1><p>Demonstrador de descoberta de origens Flatpak publicadas.</p><p><a href="AGP.flatpakref">Instalar o demonstrador</a></p><p>Abra o arquivo na loja do sistema e confirme a origem. As atualizações usam a mesma origem.</p><p><a href="https://github.com/ricardo-pompeu/artifact-governance-platform">Código, documentação e limitações</a></p></main></html>')
+        (site/'index.html').write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Artifact Governance Platform</title><main><h1>Artifact Governance Platform</h1><p>CLI de descoberta e instalação de origens publicadas.</p><p><a href="AGP-cli.tar.gz">Baixar CLI nativa</a> · <a href="SHA256SUMS">Hashes</a> · <a href="SHA256SUMS.asc">Assinatura dos hashes</a> · <a href="AGP.flatpakref">Instalar CLI em Flatpak</a></p><p>Use o guia do repositório para conferir a assinatura e instalar pelo terminal. O pacote Flatpak mantém a origem agp.</p><p><a href="https://github.com/ricardo-pompeu/artifact-governance-platform">Código, documentação e limitações</a></p></main></html>')
         document={'schema_version':1,'application_id':APP_ID,'version':version,'source_commit':head,'source_repository':REPOSITORY,
-                  'candidate_run':run_id,'candidate_sha256':expected,'app_commit':after.get_commit(),'reviewer':output('gh','api','user','--jq','.login'),
+                  'candidate_run':run_id,'candidate_sha256':expected,'native_sha256':native_expected,'app_commit':after.get_commit(),'reviewer':output('gh','api','user','--jq','.login'),
                   'decision':'candidate-reviewed-publication-awaits-github-approval','files':inventory(site)}
         (site/'release.json').write_text(json.dumps(document,indent=2,sort_keys=True)+'\n')
         call('gpg',*key_args,'--yes','--local-user',fingerprint,'--armor','--detach-sign',str(site/'release.json'))
@@ -135,8 +138,8 @@ def publish():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)
     check=sub.add_parser('verify');check.add_argument('site')
-    promote_parser=sub.add_parser('promote');promote_parser.add_argument('run_id');promote_parser.add_argument('sha256')
+    promote_parser=sub.add_parser('promote');promote_parser.add_argument('run_id');promote_parser.add_argument('sha256');promote_parser.add_argument('native_sha256')
     sub.add_parser('publish');args=parser.parse_args()
     if args.command=='verify': verify(args.site)
-    elif args.command=='promote': promote(args.run_id,args.sha256)
+    elif args.command=='promote': promote(args.run_id,args.sha256,args.native_sha256)
     else: publish()

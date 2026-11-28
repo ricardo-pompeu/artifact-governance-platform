@@ -2,19 +2,22 @@
 
 Infraestrutura aberta para governar a construção, aprovação e distribuição de artefatos de software em AWS, com entrega para registros OCI, instâncias gerenciadas e repositórios Flatpak.
 
-**Estado:** demonstrador Flatpak 0.1.0 implementado; arquitetura AWS em definição. O cliente descobre origens publicadas e abre a instalação pela loja. A publicação usa candidatos, assinatura local e aprovação no GitHub. Não há provisionamento AWS ou controle de implantações cloud ativo. O nome é provisório.
+**Estado:** CLI 0.2.0 implementada, sem interface gráfica; arquitetura AWS em definição. Há distribuição nativa em Python e em Flatpak. O adaptador atual analisa origens Flatpak já publicadas. Não há implantação de recursos AWS ativa.
 
-## Demonstrador instalável
+## Ferramenta de terminal
 
-[Instalar o demonstrador](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
+[CLI nativa para download](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP-cli.tar.gz) · [Instalação, assinatura e comandos](docs/DEMONSTRADOR.md) · [CLI em Flatpak](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
 
-Abra o arquivo na loja e confirme a origem. A publicação inicial depende da aprovação do ambiente `agp-production`. Após instalar, o diagnóstico local confirma contexto, módulo e ícone; não é um selo de segurança de projetos externos.
+Os arquivos 0.2.0 ficam disponíveis após aprovação do deployment `agp-production`. Confira assinatura e hashes antes de instalar a versão nativa.
 
-Informe um projeto público, como `https://github.com/ricardo-pompeu/bipe`, para identificar sua origem já publicada e abrir a instalação na loja. O cliente não executa código remoto e não empacota projetos arbitrários.
+```sh
+agp check
+agp inspect https://github.com/ricardo-pompeu/bipe --json
+agp reference https://github.com/ricardo-pompeu/bipe --output bipe.flatpakref
+agp install https://github.com/ricardo-pompeu/bipe --dry-run
+```
 
-Veja o [guia do demonstrador](docs/DEMONSTRADOR.md) e o [processo de publicação](docs/PUBLICACAO-DEMO.md).
-
-![Tela inicial do demonstrador](data/screenshots/inicio.png)
+A instalação nativa interativa exige conferir a chave. Em automação, `--yes` exige `--fingerprint`. No sandbox, exporte a referência e faça a instalação explicitamente no host. A CLI não transforma código arbitrário em pacote e não recebe credenciais AWS ou GitHub.
 
 ## Problema
 

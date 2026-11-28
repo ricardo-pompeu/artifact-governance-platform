@@ -1,6 +1,6 @@
 # Plano de implementação
 
-As etapas AWS abaixo continuam planejadas. O demonstrador Flatpak já foi implementado como incremento independente de consumo e publicação; veja [seu escopo](DEMONSTRADOR.md). Isso não conclui as etapas cloud ou o contrato unificado de governança.
+As etapas AWS abaixo continuam planejadas. A CLI nativa e Flatpak foi implementada como incremento independente de consumo e publicação; veja [seu escopo](DEMONSTRADOR.md). Isso não conclui as etapas cloud ou o contrato unificado de governança.
 
 | Etapa | Entrega | Critério para concluir |
 |---|---|---|

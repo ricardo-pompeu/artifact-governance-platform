@@ -1,9 +1,10 @@
 [Desktop Entry]
 Name=Artifact Governance Platform
 Comment=Analise origens Flatpak publicadas por projetos do GitHub
-Exec=agp
+Exec=agp check
 Icon=io.github.ricardo_pompeu.ArtifactGovernancePlatform
-Terminal=false
+Terminal=true
 Type=Application
 Categories=Development;Utility;
 StartupNotify=true
+NoDisplay=true

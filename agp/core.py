@@ -148,7 +148,7 @@ def parse_reference(project, commit, url, raw):
         fingerprint = public_fingerprint(key)
         runtime = values.get('RuntimeRepo', '')
         if runtime and runtime != 'https://dl.flathub.org/repo/flathub.flatpakrepo':
-            raise DiscoveryError('Origem adicional de runtime não suportada. Use o arquivo diretamente na loja após revisar essa origem.')
+            raise DiscoveryError('Origem adicional de runtime não suportada. Revise essa origem adicional antes de usar a referência diretamente com o Flatpak.')
         allowed = {'name','branch','title','comment','url','suggestremotename','runtimerepo','isruntime','gpgkey','version'}
         if set(values) - allowed: raise DiscoveryError('A referência possui opções não suportadas para instalação assistida.')
         title = values.get('Title', app)
@@ -257,8 +257,16 @@ def installation_check(info=Path('/.flatpak-info')):
         installed = parser.get('Application', 'name', fallback='') == APP_ID
     except configparser.Error:
         installed = False
-    checks = {'contexto_flatpak': installed, 'modulo_carregado': True,
-              'icone_incluido': (Path(__file__).parent/'icons/hicolor/scalable/apps'/f'{APP_ID}.svg').is_file()}
+    native = False
+    marker = Path(__file__).parent / 'installation.json'
+    try:
+        record = json.loads(marker.read_text())
+        native = record == {'application_id': APP_ID, 'version': VERSION}
+    except (OSError, ValueError):
+        pass
+    mode = 'flatpak' if installed else 'native' if native else 'source'
+    checks = {'ambiente_identificado': installed or native, 'modulo_carregado': True,
+              'cli_disponivel': Path(__file__).with_name('cli.py').is_file()}
     return {'application_id': APP_ID, 'version': VERSION, 'status': 'installed' if all(checks.values()) else 'development',
-            'checks': checks, 'passed': sum(checks.values()), 'total': len(checks),
-            'scope': 'Verificação local do demonstrador; não certifica AWS, políticas de produção ou segurança de projetos externos.'}
+            'mode': mode, 'checks': checks, 'passed': sum(checks.values()), 'total': len(checks),
+            'scope': 'Diagnóstico local da CLI; não certifica AWS, políticas de produção ou projetos externos.'}
