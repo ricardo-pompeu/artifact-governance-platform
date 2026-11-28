@@ -1,47 +1,90 @@
-# Demonstrador Flatpak — 0.1.0
+# AGP CLI — 0.2.0
 
-Este é o primeiro cliente funcional da plataforma, não uma implantação dos componentes AWS. Ele comprova instalação do próprio pacote e descobre origens Flatpak públicas já publicadas.
+Ferramenta de terminal, sem GTK ou Libadwaita. O adaptador atual analisa origens Flatpak públicas e permite sua instalação pelo host quando executado nativamente. Não provisiona AWS, instala agentes ou configura ECR/EKS/SSM.
 
-## Instalação
+## CLI nativa: servidores e instâncias
 
-[Instalar o demonstrador](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
+Requisitos: Python 3.10+, rede HTTPS. Apenas o comando `install` exige Flatpak no host; `inspect`, `reference` e o diagnóstico funcionam sem ele.
 
-Abra o arquivo na loja do sistema, confira o publicador e confirme. Na primeira publicação, esse endereço só fica disponível depois da aprovação do deployment `agp-production` no GitHub. É necessário Linux x86_64 com suporte a Flatpak e acesso ao runtime GNOME 50.
+Após a aprovação da publicação 0.2.0, baixe o pacote e os controles assinados:
 
-O `.flatpakref` inclui a chave pública e sugere o nome `agp` para a origem. Ela aponta para `https://ricardo-pompeu.github.io/artifact-governance-platform/repo/`. A loja escolhe ou solicita o escopo; instalações por usuário e sistema são distintas. Não é necessário adicionar a origem separadamente quando a loja processa a referência.
+```sh
+curl -fLO https://ricardo-pompeu.github.io/artifact-governance-platform/AGP-cli.tar.gz
+curl -fLO https://ricardo-pompeu.github.io/artifact-governance-platform/SHA256SUMS
+curl -fLO https://ricardo-pompeu.github.io/artifact-governance-platform/SHA256SUMS.asc
+curl -fLO https://ricardo-pompeu.github.io/artifact-governance-platform/AGP-signing-key.asc
+```
 
-Para uma instalação explicitamente por usuário no terminal:
+Antes de importar, confira a impressão digital da chave por um canal confiável. A identidade inicial publicada no código é **F99ACD13FF945A0F4FE39A053DCF8FD9C27530D0**. Baixar chave e assinatura do mesmo endereço não estabelece por si só a identidade do publicador.
+
+```sh
+gpg --show-keys --with-fingerprint AGP-signing-key.asc
+gpg --import AGP-signing-key.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Prossiga somente se a chave, a assinatura e o hash de `AGP-cli.tar.gz` estiverem corretos:
+
+```sh
+tar -xzf AGP-cli.tar.gz
+python3 agp-cli/install.py --prefix "$HOME/.local"
+"$HOME/.local/bin/agp" check
+```
+
+O instalador não usa sudo e não instala dependências. Grava código versionado sob `PREFIX/lib/agp-cli/` e um comando gerenciado em `PREFIX/bin/agp`. Recusa substituir outro programa chamado `agp` ou uma versão existente com conteúdo diferente. Para atualizar, repita o processo com um novo pacote aprovado; a versão nativa não possui atualização automática em segundo plano.
+
+## Comandos
+
+```sh
+agp --help
+agp check
+agp check --json
+agp inspect https://github.com/ricardo-pompeu/bipe
+agp inspect https://github.com/ricardo-pompeu/bipe --json
+agp reference https://github.com/ricardo-pompeu/bipe --output bipe.flatpakref
+agp install https://github.com/ricardo-pompeu/bipe --dry-run
+```
+
+`check` informa ambiente, módulo e entrada CLI. A mensagem de sucesso e o resultado 3/3 são diagnósticos locais, não certificação de segurança do sistema, do software externo ou de AWS.
+
+Na instalação interativa, compare a chave com a informação do mantenedor e digite a impressão digital completa. O padrão é escopo `user`; use `--scope system` explicitamente quando necessário e autorizado. Não há elevação automática de privilégios. O cliente evita uma duplicação conhecida se o mesmo aplicativo já está instalado no outro escopo e recusa colisões de nomes de origem.
+
+Para automação nativa, obtenha a impressão digital esperada por um canal confiável e forneça os dois parâmetros:
+
+```sh
+agp install https://github.com/autor/projeto \
+  --scope user --yes --fingerprint IMPRESSAO_DIGITAL_CONFIAVEL
+```
+
+O cliente verifica a chave, preserva os mesmos bytes da referência consultada e chama o Flatpak por argumentos, sem shell. O Flatpak verifica as assinaturas e pode criar a origem ou baixar dependências. Uma falha no processo não implica rollback de todas essas operações.
+
+## CLI em Flatpak
+
+O ID e a origem existentes são preservados para atualização: `io.github.ricardo_pompeu.ArtifactGovernancePlatform`, canal `stable`, origem sugerida `agp`.
 
 ```sh
 flatpak install --user https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref
-flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform check
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform inspect https://github.com/ricardo-pompeu/bipe
 ```
 
-Depois, confira a origem e o aplicativo:
+O Flatpak fica sem permissões de display, GPU, IPC ou execução genérica no host. Ele mantém acesso à rede e usa GNOME 50 como provedor de runtime Python, sem iniciar uma interface gráfica. Para uma instância que só precisa da ferramenta de terminal, prefira a CLI nativa sem esse runtime adicional.
+
+O sandbox não instala no host. Exporte pela saída padrão e execute a instalação explicitamente no terminal do host:
 
 ```sh
-flatpak remotes --show-details
-flatpak list --app --columns=application,origin
-flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform --check
+flatpak run io.github.ricardo_pompeu.ArtifactGovernancePlatform reference \
+  https://github.com/ricardo-pompeu/bipe --output - > bipe.flatpakref
+# Confira o retorno do comando e a referência antes de continuar.
+flatpak install --user --from bipe.flatpakref
 ```
 
-O último comando produz JSON com `status: installed` e `passed: 3`. São verificações do contexto Flatpak, módulo e ícone do demonstrador, não uma certificação do sistema ou da segurança de outros projetos. Fora do pacote, o status é `development` e o comando termina com código 1.
+Essa confirmação é deliberada. O pacote não recebe `flatpak-spawn --host` ou acesso geral a arquivos do sistema. O app não depende mais de loja gráfica ou sessão desktop.
 
-## Conectar um projeto
+## Publicadores e escopo
 
-1. Informe a URL principal de um projeto público: por exemplo, `https://github.com/ricardo-pompeu/bipe`.
-2. Clique em **Analisar origem**. O cliente consulta metadados do GitHub e procura uma referência publicada no GitHub Pages daquele projeto.
-3. Confira identificador, canal, endereço da origem e impressão digital da chave. Compare a chave com uma informação confiável do mantenedor antes de aceitá-la pela primeira vez.
-4. Marque a confirmação e clique em **Abrir instalação na loja**.
-5. Confirme na loja. É o Flatpak do sistema que cadastra a origem e verifica as assinaturas ao instalar ou atualizar.
-
-O cliente passa à loja os mesmos bytes da referência que analisou. Abrir a solicitação não comprova instalação; o aplicativo não tem acesso geral ao host para inspecionar ou modificar as instalações. O comando alternativo copiado consulta novamente o endereço; confira os dados apresentados pelo Flatpak antes de confirmar.
-
-Se o projeto não publica uma origem compatível, o demonstrador explica o requisito. Ele não transforma um código arbitrário do GitHub em pacote e não executa scripts remotos.
-
-## Como um publicador anuncia sua origem
-
-Na branch padrão do projeto, publique `.agp/distribution.json`:
+O projeto público pode anunciar a referência com `.agp/distribution.json`:
 
 ```json
 {
@@ -50,27 +93,19 @@ Na branch padrão do projeto, publique `.agp/distribution.json`:
 }
 ```
 
-A referência e o repositório devem estar no Pages desse mesmo autor e projeto, em HTTPS, com chave pública incorporada. O `Name` continua sendo o identificador permanente do aplicativo, e `SuggestRemoteName` sugere o nome da origem.
+Sem descritor, é necessário exatamente um link `.flatpakref` na página inicial do Pages. A referência deve conter chave pública e apontar para a origem HTTPS desse mesmo autor/projeto. Runtimes adicionais só são aceitos pela referência oficial do Flathub.
 
-Sem o descritor, o demonstrador procura exatamente um link `.flatpakref` na página inicial do Pages. Havendo várias referências, o publicador deve definir o descritor para evitar escolhas ambíguas.
+Não há suporte a projetos privados, domínios personalizados, downloads de Releases ou URLs arbitrárias. O cliente não empacota projetos, não executa scripts remotos e não associa o binário ao commit consultado no GitHub. O leitor OpenPGP identifica chaves v4/v6; não verifica sua certificação, revogação ou identidade. A validação das assinaturas de instalação cabe ao Flatpak.
 
-Nesta versão, não são suportados projetos privados, domínios personalizados, downloads de Releases, origens adicionais de runtime diferentes da referência oficial do Flathub ou um repositório da página pessoal `autor.github.io` na raiz. Expanda esses casos somente com testes de fronteiras e revisão de confiança.
+Não há coleta de credenciais do GitHub ou telemetria. GitHub e Pages recebem as consultas HTTPS iniciadas pelo usuário.
 
-O commit consultado no GitHub identifica a consulta ao projeto. Não comprova qual código produziu o binário distribuído no Pages. Esse vínculo de procedência pertence ao futuro contrato de versão e à infraestrutura de publicação do mantenedor.
-
-## Permissões e privacidade
-
-Acesso à rede para consultas iniciadas pelo usuário, display e renderização. Sem `flatpak-spawn --host`, acesso geral ao sistema de arquivos ou credenciais do GitHub. O cliente não coleta tokens, não modifica repositórios GitHub e não envia telemetria. GitHub e GitHub Pages recebem as consultas normais de rede.
-
-O leitor OpenPGP identifica uma chave primária v4/v6 segundo o RFC 9580. Não valida certificações, revogação ou identidade do mantenedor. A validação das assinaturas da distribuição é delegada ao Flatpak.
-
-## Desenvolvimento e validação
+## Desenvolvimento
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 -m agp
-python3 -m agp --inspect https://github.com/ricardo-pompeu/bipe
+python3 -m agp --help
+python3 scripts/build-native.py
 sh scripts/build-flatpak.sh /tmp/agp-build /tmp/agp-repo
 ```
 
-O comando de build precisa do Flatpak e do SDK/runtime GNOME 50 instalados. Ele não instala o pacote no host. `scripts/ui-smoke.py` usa dados temporários e simula a abertura da loja; não instala origens. Os testes de rede reais são feitos separadamente, por consulta somente leitura.
+A construção Flatpak exige SDK/runtime GNOME 50; a CLI nativa usa somente a biblioteca padrão Python. Testes de instalação de origens são simulados. Testes do instalador nativo gravam apenas em prefixos temporários.

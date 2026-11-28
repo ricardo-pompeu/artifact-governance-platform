@@ -14,7 +14,7 @@ flatpak build --filesystem="$root":ro "$output" sh -ec '
  python3 "$1/scripts/compose-catalog.py" /app
  /app/bin/agp --check
 ' sh "$root"
-flatpak build-finish --share=network --share=ipc --socket=wayland --socket=fallback-x11 --device=dri --command=agp "$output"
+flatpak build-finish --share=network --command=agp "$output"
 if [ -n "${AGP_SIGNING_KEY:-}" ]; then
  : "${AGP_SIGNING_HOME:?Informe a pasta privada da chave}"
  flatpak build-export --gpg-sign="$AGP_SIGNING_KEY" --gpg-homedir="$AGP_SIGNING_HOME" "$repo" "$output" stable

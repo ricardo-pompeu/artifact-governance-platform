@@ -1,4 +1,4 @@
-project('artifact-governance-platform', version: '0.1.0', meson_version: '>=0.61.0', license: 'MIT')
+project('artifact-governance-platform', version: '0.2.0', meson_version: '>=0.61.0', license: 'MIT')
 python = import('python').find_installation('python3')
 pkgdir = get_option('prefix') / get_option('datadir') / 'artifact-governance-platform'
 install_subdir('agp', install_dir: pkgdir, exclude_directories: '__pycache__')

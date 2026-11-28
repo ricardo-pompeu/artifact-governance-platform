@@ -1,6 +1,6 @@
 # ADR 0002 — Cliente de origens publicadas
 
-Estado: implementado no demonstrador 0.1.0; integração de publicação a validar a cada versão.
+Estado: histórico da versão 0.1.0. A escolha gráfica foi substituída pela [ADR 0003](0003-terminal-first.md).
 
 ## Contexto
 
