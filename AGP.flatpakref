@@ -1,0 +1,9 @@
+[Flatpak Ref]
+Name=io.github.ricardo_pompeu.ArtifactGovernancePlatform
+Branch=stable
+Title=Artifact Governance Platform
+Url=https://ricardo-pompeu.github.io/artifact-governance-platform/repo/
+SuggestRemoteName=agp
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false
+GPGKey=mDMEawsVkhYJKwYBBAHaRw8BAQdA+bYZxqNSLFWTFD8doq8GYcIaBEs8xX0GhE1WzvBEERW0WUFydGlmYWN0IEdvdmVybmFuY2UgUGxhdGZvcm0gcmVsZWFzZXMgPDE0OTA5ODcwNityaWNhcmRvLXBvbXBldUB1c2Vycy5ub3JlcGx5LmdpdGh1Yi5jb20+iJkEExYKAEEWIQT5ms0T/5RaD0/jmgU9z4/ZwnUw0AUCawsVkgIbAwUJA8JnAAULCQgHAgIiAgYVCgkICwIEFgIDAQIeBwIXgAAKCRA9z4/ZwnUw0G3sAQCX5n2+WcWhHV9DkN/xGqBa9WoPcOr5pczCzq175+zg6AD+Jp21vbqr2o/emAbF7HordyQpgbyfGh62CXe650+uDAM=
