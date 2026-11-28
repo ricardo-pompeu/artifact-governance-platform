@@ -1,0 +1,20 @@
+# Credenciais e estado local de infraestrutura
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+!*.example.tfvars
+__pycache__/
+*.pyc
+.DS_Store
