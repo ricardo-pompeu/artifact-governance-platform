@@ -89,7 +89,7 @@ def promote(run_id,expected):
         else:
             # Diferencie a primeira publicação de uma falha de autenticação/rede.
             response=json.loads(exists.stdout or b'{}')
-            if response.get('status')!='404': raise ValueError('Não foi possível consultar a distribuição anterior.')
+            if str(response.get('status'))!='404': raise ValueError('Não foi possível consultar a distribuição anterior.')
         shutil.copytree(repo,site/'repo',dirs_exist_ok=True,ignore=shutil.ignore_patterns('.lock','tmp','state'))
         (site/'AGP-signing-key.asc').write_bytes(subprocess.check_output(['gpg',*key_args,'--armor','--export',fingerprint]))
         binary_key=work/'public.gpg';binary_key.write_bytes(subprocess.check_output(['gpg',*key_args,'--export',fingerprint]))
@@ -118,7 +118,7 @@ def publish():
         response=subprocess.run(['gh','api',f'repos/{REPOSITORY}/branches/gh-pages'],capture_output=True)
         if response.returncode==0:
             call('git','clone','--branch','gh-pages','--single-branch',f'https://github.com/{REPOSITORY}.git',str(stage))
-        elif json.loads(response.stdout or b'{}').get('status')=='404':
+        elif str(json.loads(response.stdout or b'{}').get('status'))=='404':
             stage.mkdir();call('git','init','-b','gh-pages',str(stage));call('git','-C',str(stage),'remote','add','origin',f'https://github.com/{REPOSITORY}.git')
         else: raise ValueError('Falha ao consultar a distribuição; nada foi publicado.')
         shutil.copytree(site,stage,dirs_exist_ok=True)
