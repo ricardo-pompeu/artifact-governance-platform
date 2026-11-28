@@ -2,7 +2,19 @@
 
 Infraestrutura aberta para governar a construção, aprovação e distribuição de artefatos de software em AWS, com entrega para registros OCI, instâncias gerenciadas e repositórios Flatpak.
 
-**Estado: definição de arquitetura.** Este repositório contém a proposta e o plano de implementação. Ainda não provisiona AWS, constrói artefatos ou protege implantações. O nome é provisório.
+**Estado:** demonstrador Flatpak 0.1.0 implementado; arquitetura AWS em definição. O cliente descobre origens publicadas e abre a instalação pela loja. A publicação usa candidatos, assinatura local e aprovação no GitHub. Não há provisionamento AWS ou controle de implantações cloud ativo. O nome é provisório.
+
+## Demonstrador instalável
+
+[Instalar o demonstrador](https://ricardo-pompeu.github.io/artifact-governance-platform/AGP.flatpakref)
+
+Abra o arquivo na loja e confirme a origem. A publicação inicial depende da aprovação do ambiente `agp-production`. Após instalar, o diagnóstico local confirma contexto, módulo e ícone; não é um selo de segurança de projetos externos.
+
+Informe um projeto público, como `https://github.com/ricardo-pompeu/bipe`, para identificar sua origem já publicada e abrir a instalação na loja. O cliente não executa código remoto e não empacota projetos arbitrários.
+
+Veja o [guia do demonstrador](docs/DEMONSTRADOR.md) e o [processo de publicação](docs/PUBLICACAO-DEMO.md).
+
+![Tela inicial do demonstrador](data/screenshots/inicio.png)
 
 ## Problema
 
@@ -49,7 +61,7 @@ O inventário depende de integração explícita com os destinos. Um log de publ
 | Catálogo Flatpak | OSTree, AppStream e GPG | Manter uma origem própria assinada |
 | Auditoria | CloudTrail e registros de implantação | Relacionar ações, identidades e artefatos |
 
-A escolha final de ferramentas e custos será registrada em decisões de arquitetura antes da implementação. Não existe integração AWS ou automação de produção ativa neste repositório.
+A escolha final de ferramentas e custos será registrada em decisões de arquitetura antes da implementação. O processo de publicação do demonstrador é separado da arquitetura AWS, que continua planejada.
 
 ## Princípios
 
@@ -75,7 +87,7 @@ O [Bipe](https://github.com/ricardo-pompeu/bipe) foi usado para experimentar can
 - [Contribuição](CONTRIBUTING.md)
 - [Segurança](SECURITY.md)
 
-## Próxima entrega
+## Próxima entrega do núcleo cloud
 
 Especificar o contrato de uma versão e seu conjunto de evidências. O primeiro piloto AWS deverá provar tanto uma entrega autorizada quanto o bloqueio de um artefato alterado, não aprovado ou emitido por uma origem não confiável.
 

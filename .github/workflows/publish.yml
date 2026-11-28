@@ -1,0 +1,48 @@
+name: Publicar origem AGP aprovada
+on:
+  workflow_dispatch:
+    inputs:
+      distribution_commit:
+        description: Commit exato do catálogo assinado
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: agp-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - env:
+          COMMIT: ${{ inputs.distribution_commit }}
+        run: '[[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.distribution_commit }}
+          path: site
+          persist-credentials: false
+      - name: Verificar assinatura e todos os arquivos
+        run: python3 scripts/release.py verify site
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: site
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: agp-production
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
